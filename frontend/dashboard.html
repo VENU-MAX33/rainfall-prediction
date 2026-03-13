@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Weather Analytics Dashboard - Explore rainfall trends, weather correlations, and model accuracy with interactive charts.">
+    <title>Weather Dashboard | Rainfall Prediction System</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- AOS -->
+    <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <!-- Chart.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.7/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- Rain Canvas -->
+    <canvas id="rainCanvas"></canvas>
+
+    <!-- Navigation -->
+    <nav class="navbar scrolled" id="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                <span class="logo-icon">🌧️</span>
+                <span class="logo-text">RainPredict</span>
+            </a>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="index.html#predict" class="nav-link">Predict</a>
+                <a href="dashboard.html" class="nav-link active nav-dashboard">📊 Dashboard</a>
+            </div>
+            <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle navigation">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Dashboard Hero -->
+    <section class="dashboard-hero">
+        <div class="section-container">
+            <div class="dashboard-header" data-aos="fade-up">
+                <span class="section-badge">📊 Analytics Dashboard</span>
+                <h1>Weather <span class="gradient-text">Analytics</span></h1>
+                <p>Explore rainfall trends, weather correlations, and model performance</p>
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="summary-cards" data-aos="fade-up" data-aos-delay="100">
+                <div class="summary-card glass-card">
+                    <span class="card-icon">📁</span>
+                    <span class="card-value" id="totalRecords">—</span>
+                    <span class="card-label">Total Records</span>
+                </div>
+                <div class="summary-card glass-card">
+                    <span class="card-icon">🌧️</span>
+                    <span class="card-value" id="rainDays">—</span>
+                    <span class="card-label">Rain Days</span>
+                </div>
+                <div class="summary-card glass-card">
+                    <span class="card-icon">☀️</span>
+                    <span class="card-value" id="noRainDays">—</span>
+                    <span class="card-label">Clear Days</span>
+                </div>
+                <div class="summary-card glass-card">
+                    <span class="card-icon">🎯</span>
+                    <span class="card-value" id="accuracy">—</span>
+                    <span class="card-label">Model Accuracy</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Charts Section -->
+    <section class="dashboard-section">
+        <div class="section-container">
+            <!-- Row 1: Rainfall Trends + Rainfall Distribution -->
+            <div class="charts-grid">
+                <div class="chart-card glass-card" data-aos="fade-up" data-aos-delay="100">
+                    <h3>📈 Monthly Rainfall Trend</h3>
+                    <p class="chart-desc">Number of rainy days per month across the dataset</p>
+                    <div class="chart-wrapper">
+                        <canvas id="rainfallTrendChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card glass-card" data-aos="fade-up" data-aos-delay="200">
+                    <h3>🍩 Rainfall Distribution</h3>
+                    <p class="chart-desc">Overall ratio of rainy vs clear days</p>
+                    <div class="chart-wrapper">
+                        <canvas id="rainfallDistChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Row 2: Temperature/Humidity + Model Accuracy -->
+            <div class="charts-grid">
+                <div class="chart-card glass-card" data-aos="fade-up" data-aos-delay="100">
+                    <h3>🌡️ Temperature vs Humidity</h3>
+                    <p class="chart-desc">Scatter plot showing weather conditions colored by rainfall</p>
+                    <div class="chart-wrapper">
+                        <canvas id="scatterChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card glass-card" data-aos="fade-up" data-aos-delay="200">
+                    <h3>🤖 Model Accuracy Comparison</h3>
+                    <p class="chart-desc">Decision Tree vs Random Forest performance</p>
+                    <div class="chart-wrapper">
+                        <canvas id="accuracyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Row 3: Average Weather Parameters (full width) -->
+            <div class="charts-grid">
+                <div class="chart-card glass-card chart-card-full" data-aos="fade-up">
+                    <h3>📊 Average Monthly Weather Parameters</h3>
+                    <p class="chart-desc">Temperature, humidity, wind speed, and pressure averages by month</p>
+                    <div class="chart-wrapper">
+                        <canvas id="weatherParamsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Prediction History Section -->
+    <section class="history-section">
+        <div class="section-container">
+            <div class="section-header" data-aos="fade-up">
+                <span class="section-badge">🕒 Recent Activity</span>
+                <h2 class="section-title">Prediction History</h2>
+                <p class="section-subtitle">Recent predictions made through the system</p>
+            </div>
+
+            <div class="glass-card history-table-container" data-aos="fade-up" data-aos-delay="100">
+                <table class="history-table" id="historyTable">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Temperature</th>
+                            <th>Humidity</th>
+                            <th>Wind Speed</th>
+                            <th>Pressure</th>
+                            <th>Result</th>
+                            <th>Confidence</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyBody">
+                        <tr>
+                            <td colspan="7">
+                                <div class="empty-state">
+                                    <div class="empty-icon">📋</div>
+                                    <p>No predictions yet. Go to the <a href="index.html#predict" style="color: var(--rain-color);">prediction page</a> to make your first prediction.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <span class="logo-icon">🌧️</span>
+                <span>RainPredict</span>
+            </div>
+            <p>Rainfall Prediction System — Final Year Project</p>
+            <p class="footer-tech">Built with Flask • Scikit-Learn • Chart.js • GSAP</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+    <script>
+        // Init AOS & Rain Canvas & Navbar (inline for dashboard)
+        document.addEventListener('DOMContentLoaded', () => {
+            AOS.init({ duration: 800, easing: 'ease-out-cubic', once: true, offset: 80 });
+            initRainCanvas();
+            initMobileNav();
+        });
+
+        function initRainCanvas() {
+            const canvas = document.getElementById('rainCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let drops = [];
+            const count = 80;
+
+            function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+            function makeDrop() {
+                return { x: Math.random() * canvas.width, y: Math.random() * canvas.height * -1,
+                    length: Math.random() * 18 + 8, speed: Math.random() * 6 + 4,
+                    opacity: Math.random() * 0.25 + 0.05, width: Math.random() * 1.2 + 0.5 };
+            }
+            function init() { drops = []; for (let i = 0; i < count; i++) drops.push(makeDrop()); }
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for (let d of drops) {
+                    ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x + 0.5, d.y + d.length);
+                    ctx.strokeStyle = `rgba(56,189,248,${d.opacity})`; ctx.lineWidth = d.width;
+                    ctx.lineCap = 'round'; ctx.stroke();
+                    d.y += d.speed;
+                    if (d.y > canvas.height) { Object.assign(d, makeDrop()); d.y = -d.length; }
+                }
+                requestAnimationFrame(draw);
+            }
+            resize(); init(); draw();
+            window.addEventListener('resize', () => { resize(); init(); });
+        }
+
+        function initMobileNav() {
+            const toggle = document.getElementById('mobileToggle');
+            const links = document.querySelector('.nav-links');
+            if (toggle && links) {
+                toggle.addEventListener('click', () => links.classList.toggle('active'));
+                links.querySelectorAll('.nav-link').forEach(link =>
+                    link.addEventListener('click', () => links.classList.remove('active'))
+                );
+            }
+        }
+    </script>
+    <script src="charts.js"></script>
+</body>
+</html>

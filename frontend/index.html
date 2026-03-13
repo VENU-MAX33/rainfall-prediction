@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Rainfall Prediction System - Predict weather conditions using Machine Learning algorithms including Decision Tree and Random Forest.">
+    <title>Rainfall Prediction System | ML Weather Forecasting</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- AOS Animation Library -->
+    <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
+    <!-- Lottie Player -->
+    <script src="https://unpkg.com/@lottiefiles/lottie-player@2.0.8/dist/lottie-player.js"></script>
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+</head>
+
+<body>
+    <!-- Rain Particle Canvas -->
+    <canvas id="rainCanvas"></canvas>
+
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                <span class="logo-icon">🌧️</span>
+                <span class="logo-text">RainPredict</span>
+            </a>
+            <div class="nav-links">
+                <a href="#hero" class="nav-link active">Home</a>
+                <a href="#predict" class="nav-link">Predict</a>
+                <a href="#features" class="nav-link">Features</a>
+                <a href="dashboard.html" class="nav-link nav-dashboard">📊 Dashboard</a>
+            </div>
+            <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle navigation">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+        <div class="hero-bg-effects">
+            <div class="floating-cloud cloud-1">☁️</div>
+            <div class="floating-cloud cloud-2">⛅</div>
+            <div class="floating-cloud cloud-3">☁️</div>
+            <div class="lightning-bolt" id="lightning">⚡</div>
+        </div>
+        <div class="hero-content">
+            <div class="hero-text" data-aos="fade-up">
+                <div class="hero-badge">🤖 Powered by Machine Learning</div>
+                <h1 class="hero-title">
+                    <span class="title-line">Rainfall</span>
+                    <span class="title-line gradient-text">Prediction</span>
+                    <span class="title-line">System</span>
+                </h1>
+                <p class="hero-description">
+                    Harness the power of <strong>Decision Tree</strong> and <strong>Random Forest</strong> algorithms
+                    to predict rainfall with high accuracy using real-time weather parameters.
+                </p>
+                <div class="hero-buttons">
+                    <a href="#predict" class="btn btn-primary">
+                        <span>🌦️ Start Predicting</span>
+                    </a>
+                    <a href="dashboard.html" class="btn btn-secondary">
+                        <span>📊 View Analytics</span>
+                    </a>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <span class="stat-value" id="statAccuracy">0%</span>
+                        <span class="stat-label">Model Accuracy</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value" id="statRecords">0</span>
+                        <span class="stat-label">Data Records</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value" id="statModel">—</span>
+                        <span class="stat-label">Best Model</span>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-visual" data-aos="fade-left" data-aos-delay="300">
+                <div class="lottie-container">
+                    <lottie-player src="https://lottie.host/4be08e4c-3b2e-48a7-b563-e7e22f7e520f/SqHlpYCOyO.json"
+                        background="transparent" speed="1" style="width: 100%; max-width: 450px; height: auto;" loop
+                        autoplay>
+                    </lottie-player>
+                </div>
+            </div>
+        </div>
+        <div class="scroll-indicator">
+            <div class="mouse">
+                <div class="wheel"></div>
+            </div>
+            <span>Scroll Down</span>
+        </div>
+    </section>
+
+    <!-- Prediction Section -->
+    <section class="predict-section" id="predict">
+        <div class="section-container">
+            <div class="section-header" data-aos="fade-up">
+                <span class="section-badge">🎯 Prediction Engine</span>
+                <h2 class="section-title">Predict Rainfall</h2>
+                <p class="section-subtitle">Enter weather parameters to get an instant ML-powered prediction</p>
+            </div>
+
+            <div class="predict-grid">
+                <!-- Prediction Form -->
+                <div class="predict-form-card glass-card" data-aos="fade-right" data-aos-delay="100">
+                    <form id="predictionForm">
+                        <div class="form-group">
+                            <label for="temperature">
+                                <span class="form-icon">🌡️</span>
+                                Temperature (°C)
+                            </label>
+                            <input type="number" id="temperature" name="temperature" placeholder="e.g., 25" min="-10"
+                                max="55" step="0.1" required>
+                            <span class="input-hint">Range: -10°C to 55°C</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="humidity">
+                                <span class="form-icon">💧</span>
+                                Humidity (%)
+                            </label>
+                            <input type="number" id="humidity" name="humidity" placeholder="e.g., 75" min="0" max="100"
+                                step="0.1" required>
+                            <span class="input-hint">Range: 0% to 100%</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="windSpeed">
+                                <span class="form-icon">💨</span>
+                                Wind Speed (km/h)
+                            </label>
+                            <input type="number" id="windSpeed" name="wind_speed" placeholder="e.g., 15" min="0"
+                                max="200" step="0.1" required>
+                            <span class="input-hint">Range: 0 to 200 km/h</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="pressure">
+                                <span class="form-icon">📊</span>
+                                Pressure (hPa)
+                            </label>
+                            <input type="number" id="pressure" name="pressure" placeholder="e.g., 1013" min="870"
+                                max="1085" step="0.1" required>
+                            <span class="input-hint">Range: 870 to 1085 hPa</span>
+                        </div>
+
+                        <button type="submit" class="btn btn-predict" id="predictBtn">
+                            <span class="btn-text">🔮 Predict Rainfall</span>
+                            <span class="btn-loader" style="display:none;">
+                                <span class="spinner"></span> Analyzing...
+                            </span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Result Card -->
+                <div class="predict-result-area" data-aos="fade-left" data-aos-delay="200">
+                    <!-- Default State -->
+                    <div class="result-placeholder glass-card" id="resultPlaceholder">
+                        <div class="placeholder-icon">🌤️</div>
+                        <h3>Awaiting Prediction</h3>
+                        <p>Enter weather parameters and click predict to see the result</p>
+                    </div>
+
+                    <!-- Result Card (hidden initially) -->
+                    <div class="result-card glass-card" id="resultCard" style="display:none;">
+                        <div class="result-icon" id="resultIcon">🌧️</div>
+                        <h3 class="result-title" id="resultTitle">Rain</h3>
+                        <div class="result-confidence">
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" id="confidenceFill"></div>
+                            </div>
+                            <span class="confidence-text" id="confidenceText">85%</span>
+                        </div>
+                        <div class="result-details">
+                            <div class="detail-row">
+                                <span>Rain Probability</span>
+                                <span id="rainProb">—</span>
+                            </div>
+                            <div class="detail-row">
+                                <span>No Rain Probability</span>
+                                <span id="noRainProb">—</span>
+                            </div>
+                            <div class="detail-row">
+                                <span>Model Used</span>
+                                <span id="modelUsed">—</span>
+                            </div>
+                        </div>
+                        <button class="btn btn-reset" id="resetBtn">🔄 New Prediction</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section" id="features">
+        <div class="section-container">
+            <div class="section-header" data-aos="fade-up">
+                <span class="section-badge">✨ Features</span>
+                <h2 class="section-title">How It Works</h2>
+                <p class="section-subtitle">Our ML pipeline processes weather data through advanced algorithms</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card glass-card" data-aos="fade-up" data-aos-delay="100">
+                    <div class="feature-icon">📥</div>
+                    <h3>Data Collection</h3>
+                    <p>Historical weather data including temperature, humidity, wind speed, and atmospheric pressure is
+                        collected and preprocessed.</p>
+                </div>
+                <div class="feature-card glass-card" data-aos="fade-up" data-aos-delay="200">
+                    <div class="feature-icon">🧠</div>
+                    <h3>ML Training</h3>
+                    <p>Decision Tree and Random Forest algorithms are trained on the dataset to learn rainfall patterns
+                        and correlations.</p>
+                </div>
+                <div class="feature-card glass-card" data-aos="fade-up" data-aos-delay="300">
+                    <div class="feature-icon">🎯</div>
+                    <h3>Prediction</h3>
+                    <p>The best-performing model analyzes your input parameters and predicts rainfall probability in
+                        real-time.</p>
+                </div>
+                <div class="feature-card glass-card" data-aos="fade-up" data-aos-delay="400">
+                    <div class="feature-icon">📊</div>
+                    <h3>Analytics</h3>
+                    <p>Interactive dashboard with Chart.js visualizations showing rainfall trends, weather correlations,
+                        and model accuracy.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <span class="logo-icon">🌧️</span>
+                <span>RainPredict</span>
+            </div>
+            <p>Rainfall Prediction System — Final Year Project</p>
+            <p class="footer-tech">Built with Flask • Scikit-Learn • Chart.js • GSAP</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>

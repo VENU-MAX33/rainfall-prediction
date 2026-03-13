@@ -1,0 +1,14 @@
+{
+  "model_name": "Random Forest",
+  "accuracy": 0.8025,
+  "all_accuracies": {
+    "decision_tree": 0.79,
+    "random_forest": 0.8025
+  },
+  "features": [
+    "temperature",
+    "humidity",
+    "wind_speed",
+    "pressure"
+  ]
+}
